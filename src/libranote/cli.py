@@ -15,6 +15,12 @@ def build_parser():
     add.add_argument("author")
     add.add_argument("year", type=int)
     add.add_argument("isbn")
+    lend = sub.add_parser("lend", help="видати книгу позичальнику")
+    lend.add_argument("book_id", type=int)
+    lend.add_argument("borrower")
+    lend.add_argument("--days", type=int, default=None, help="термін позики в днях")
+    ret = sub.add_parser("return", help="прийняти книгу назад")
+    ret.add_argument("book_id", type=int)
     return parser
 
 
@@ -26,6 +32,12 @@ def run(argv=None):
         if args.command == "add":
             book = service.add_book(args.title, args.author, args.year, args.isbn)
             print(f"Додано: [{book.id}] {book.title} – {book.author} ({book.year})")
+        elif args.command == "lend":
+            loan = service.lend_book(args.book_id, args.borrower, args.days)
+            print(f"Видано книгу №{loan.book_id} для {loan.borrower} до {loan.due_on.isoformat()}")
+        elif args.command == "return":
+            loan = service.return_book(args.book_id)
+            print(f"Книгу №{loan.book_id} повернено {loan.returned_on.isoformat()}")
     except LibraError as err:
         print(f"Помилка: {err}")
         return 1
