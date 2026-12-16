@@ -25,6 +25,22 @@ CREATE TABLE IF NOT EXISTS loans (
 """
 
 
+def _row_to_book(row) -> Optional[Book]:
+    if row is None:
+        return None
+    return Book(row["title"], row["author"], row["year"], row["isbn"],
+                BookStatus(row["status"]), row["id"])
+
+
+def _row_to_loan(row) -> Optional[Loan]:
+    if row is None:
+        return None
+    returned = row["returned_on"]
+    return Loan(row["book_id"], row["borrower"], date.fromisoformat(row["loaned_on"]),
+                date.fromisoformat(row["due_on"]),
+                date.fromisoformat(returned) if returned else None, row["id"])
+
+
 class SqliteRepository:
     def __init__(self, path=":memory:"):
         self._conn = sqlite3.connect(path)
@@ -42,17 +58,11 @@ class SqliteRepository:
 
     def get_book(self, book_id: int) -> Optional[Book]:
         row = self._conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
-        if row is None:
-            return None
-        return Book(row["title"], row["author"], row["year"], row["isbn"],
-                    BookStatus(row["status"]), row["id"])
+        return _row_to_book(row)
 
     def find_by_isbn(self, isbn: str) -> Optional[Book]:
         row = self._conn.execute("SELECT * FROM books WHERE isbn = ?", (isbn,)).fetchone()
-        if row is None:
-            return None
-        return Book(row["title"], row["author"], row["year"], row["isbn"],
-                    BookStatus(row["status"]), row["id"])
+        return _row_to_book(row)
 
     def set_status(self, book_id: int, status: BookStatus) -> None:
         self._conn.execute("UPDATE books SET status = ? WHERE id = ?", (status.value, book_id))
@@ -71,10 +81,7 @@ class SqliteRepository:
         row = self._conn.execute(
             "SELECT * FROM loans WHERE book_id = ? AND returned_on IS NULL", (book_id,)
         ).fetchone()
-        if row is None:
-            return None
-        return Loan(row["book_id"], row["borrower"], date.fromisoformat(row["loaned_on"]),
-                    date.fromisoformat(row["due_on"]), None, row["id"])
+        return _row_to_loan(row)
 
     def count_active_loans(self, borrower: str) -> int:
         row = self._conn.execute(
@@ -88,8 +95,7 @@ class SqliteRepository:
                            (returned_on.isoformat(), loan_id))
         self._conn.commit()
         row = self._conn.execute("SELECT * FROM loans WHERE id = ?", (loan_id,)).fetchone()
-        return Loan(row["book_id"], row["borrower"], date.fromisoformat(row["loaned_on"]),
-                    date.fromisoformat(row["due_on"]), date.fromisoformat(row["returned_on"]), row["id"])
+        return _row_to_loan(row)
 
     def close(self):
         self._conn.close()
