@@ -1,0 +1,31 @@
+@startuml use_case
+left to right direction
+actor "Власник бібліотеки" as Owner
+actor "Читач" as Reader
+rectangle "Система LibraNote" {
+  usecase "Додати книгу до каталогу" as UC1
+  usecase "Видати книгу читачеві" as UC2
+  usecase "Прийняти повернення книги" as UC3
+  usecase "Позначити книгу загубленою" as UC4
+  usecase "Експортувати каталог у CSV" as UC5
+  usecase "Переглянути статистику" as UC6
+  usecase "Переглянути каталог" as UC7
+  usecase "Шукати книгу" as UC8
+  usecase "Переглянути свої\nпрострочені позики" as UC9
+  usecase "Перевірити ISBN" as UC10
+  usecase "Перевірити ліміт позик" as UC11
+  usecase "Надіслати нагадування\nелектронною поштою" as UC12
+}
+Owner --> UC1
+Owner --> UC2
+Owner --> UC3
+Owner --> UC4
+Owner --> UC5
+Owner --> UC6
+Reader --> UC7
+Reader --> UC8
+Reader --> UC9
+UC1 ..> UC10 : <<include>>
+UC2 ..> UC11 : <<include>>
+UC12 ..> UC9 : <<extend>>
+@enduml

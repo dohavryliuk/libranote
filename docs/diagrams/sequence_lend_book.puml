@@ -1,0 +1,21 @@
+@startuml sequence_lend_book
+actor "Власник" as U
+participant CLI
+participant LibraryService as S
+participant SqliteRepository as R
+U -> CLI : libranote lend 1 Олег --days 7
+CLI -> S : lend_book(1, "Олег", 7)
+S -> R : get_book(1)
+R --> S : Book(status = AVAILABLE)
+alt книга доступна і ліміт позик не перевищено
+  S -> R : count_active_loans("Олег")
+  R --> S : кількість активних позик
+  S -> R : add_loan(Loan(1, "Олег", ...))
+  S -> R : set_status(1, LOANED)
+  S --> CLI : Loan
+  CLI --> U : «Видано книгу №1 для Олег до ...»
+else інакше
+  S --> CLI : BookUnavailable / LoanLimitExceeded
+  CLI --> U : «Помилка: ...»
+end
+@enduml

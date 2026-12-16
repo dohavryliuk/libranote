@@ -1,0 +1,54 @@
+@startuml class_diagram
+class Book {
+  +id: int
+  +title: str
+  +author: str
+  +year: int
+  +isbn: str
+  +status: BookStatus
+}
+enum BookStatus {
+  AVAILABLE
+  LOANED
+  LOST
+}
+class Loan {
+  +id: int
+  +book_id: int
+  +borrower: str
+  +loaned_on: date
+  +due_on: date
+  +returned_on: date | None
+  +is_overdue(today): bool
+}
+class LibraryService {
+  -repo: SqliteRepository
+  -clock: Callable
+  +add_book(title, author, year, isbn)
+  +lend_book(book_id, borrower, days)
+  +return_book(book_id)
+}
+class SqliteRepository {
+  -conn: sqlite3.Connection
+  +add_book(book)
+  +get_book(id)
+  +find_by_isbn(isbn)
+  +set_status(id, status)
+  +add_loan(loan)
+  +active_loan_for_book(id)
+  +count_active_loans(name)
+  +close_loan(id, date)
+}
+class LibraError <<exception>>
+class ValidationError
+class BookNotFound
+class BookUnavailable
+Book "1" *-- "0..*" Loan : видається
+Book "1" --> "1" BookStatus : status
+LibraryService o-- "1" SqliteRepository
+LibraryService ..> Loan : <<create>>
+LibraryService ..> LibraError : <<throws>>
+ValidationError --|> LibraError
+BookNotFound --|> LibraError
+BookUnavailable --|> LibraError
+@enduml
