@@ -1,7 +1,7 @@
 """Бізнес-логіка LibraNote."""
 from datetime import date
 
-from .errors import ValidationError
+from .errors import DuplicateBook, ValidationError
 from .models import Book
 
 
@@ -20,7 +20,10 @@ class LibraryService:
             raise ValidationError("Ім’я автора задовге (максимум 200 символів)")
         if year < 1450 or year > date.today().year:
             raise ValidationError("Рік видання поза допустимим діапазоном")
-        if len(isbn) not in (10, 13):
+        isbn = isbn.replace("-", "").replace(" ", "")
+        if len(isbn) not in (10, 13) or not isbn[:-1].isdigit():
             raise ValidationError("ISBN має містити 10 або 13 цифр")
+        if self.repo.find_by_isbn(isbn) is not None:
+            raise DuplicateBook(f"Книга з ISBN {isbn} уже є в каталозі")
         book = Book(title.strip(), author.strip(), year, isbn)
         return self.repo.add_book(book)
