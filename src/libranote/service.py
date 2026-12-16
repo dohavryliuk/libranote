@@ -1,6 +1,7 @@
 """Бізнес-логіка LibraNote."""
 from datetime import date, timedelta
 
+from .constants import DEFAULT_LOAN_DAYS, MAX_ACTIVE_LOANS
 from .errors import (BookNotFound, BookUnavailable, DuplicateBook, LoanLimitExceeded,
                      LoanNotFound, ValidationError)
 from .models import Book, BookStatus, Loan
@@ -27,14 +28,14 @@ class LibraryService:
         if book is not None:
             if book.status == BookStatus.AVAILABLE:
                 name = validate_text(borrower, "Позичальник")
-                if self.repo.count_active_loans(name) < 3:
-                    term = validate_loan_days(days, 14)
+                if self.repo.count_active_loans(name) < MAX_ACTIVE_LOANS:
+                    term = validate_loan_days(days, DEFAULT_LOAN_DAYS)
                     loan = Loan(book_id, name, today, today + timedelta(days=term))
                     saved = self.repo.add_loan(loan)
                     self.repo.set_status(book_id, BookStatus.LOANED)
                     return saved
                 else:
-                    raise LoanLimitExceeded(f"{name} уже має 3 активні позики")
+                    raise LoanLimitExceeded(f"{name} уже має {MAX_ACTIVE_LOANS} активні позики")
             elif book.status == BookStatus.LOANED:
                 raise BookUnavailable("Книга вже видана")
             elif book.status == BookStatus.LOST:
