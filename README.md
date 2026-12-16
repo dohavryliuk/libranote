@@ -1,3 +1,5 @@
+![CI](https://github.com/dohavryliuk/libranote/actions/workflows/ci.yml/badge.svg)
+
 # LibraNote
 
 Консольний застосунок для обліку домашньої бібліотеки: каталог книг, видача друзям
@@ -25,3 +27,10 @@ python -m libranote return 1
 - [UML Use Case](docs/diagrams/use_case.png)
 - [UML Class](docs/diagrams/class_diagram.png)
 - [UML Sequence: видача книги](docs/diagrams/sequence_lend_book.png)
+
+## Тестування
+
+```
+pip install -r requirements.txt
+python -m pytest --cov=libranote
+```
